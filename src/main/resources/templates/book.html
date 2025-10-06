@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Address Book</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background:#f7f7f7; }
+        .wrap { max-width: 720px; margin: auto; }
+        .card { background:#fff; border-radius:12px; padding:24px; box-shadow:0 6px 16px rgba(0,0,0,.08); }
+        h1 { margin-top:0; }
+        table { width:100%; border-collapse: collapse; margin-top: 16px; }
+        th, td { text-align:left; padding:10px; border-bottom:1px solid #eee; }
+        .muted { color:#777; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="card" th:if="${addressBook != null}">
+        <h1>Address Book #<span th:text="${addressBook.id}"></span></h1>
+        <p class="muted" th:if="${#lists.isEmpty(buddies)}">No buddies yet.</p>
+        <table th:if="${!#lists.isEmpty(buddies)}">
+            <thead><tr><th>ID</th><th>Name</th><th>Phone</th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${buddies}">
+                <td th:text="${b.id}">1</td>
+                <td th:text="${b.name}">John Doe</td>
+                <td th:text="${b.phoneNumber}">123-456-7890</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" th:if="${addressBook == null}">
+        <h1>Address Book</h1>
+        <p th:text="${errorMessage}">AddressBook not found.</p>
+    </div>
+</div>
+</body>
+</html>
