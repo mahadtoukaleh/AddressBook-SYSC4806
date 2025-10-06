@@ -1,38 +1,32 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<!-- src/main/resources/templates/book.html -->
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8" />
-    <title>Address Book</title>
+    <meta charset="utf-8"><title>Address Book</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 40px; background:#f7f7f7; }
-        .wrap { max-width: 720px; margin: auto; }
-        .card { background:#fff; border-radius:12px; padding:24px; box-shadow:0 6px 16px rgba(0,0,0,.08); }
-        h1 { margin-top:0; }
-        table { width:100%; border-collapse: collapse; margin-top: 16px; }
-        th, td { text-align:left; padding:10px; border-bottom:1px solid #eee; }
-        .muted { color:#777; }
+        body{font-family:system-ui;background:#f5f6f7;margin:0}
+        .card{max-width:880px;margin:32px auto;background:#fff;padding:20px 24px;
+            border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+        .muted{color:#6b7280}
+        ul{padding-left:18px}
+        li{margin:6px 0}
     </style>
 </head>
 <body>
-<div class="wrap">
-    <div class="card" th:if="${addressBook != null}">
-        <h1>Address Book #<span th:text="${addressBook.id}"></span></h1>
-        <p class="muted" th:if="${#lists.isEmpty(buddies)}">No buddies yet.</p>
-        <table th:if="${!#lists.isEmpty(buddies)}">
-            <thead><tr><th>ID</th><th>Name</th><th>Phone</th></tr></thead>
-            <tbody>
-            <tr th:each="b : ${buddies}">
-                <td th:text="${b.id}">1</td>
-                <td th:text="${b.name}">John Doe</td>
-                <td th:text="${b.phoneNumber}">123-456-7890</td>
-            </tr>
-            </tbody>
-        </table>
+<div class="card">
+    <h1>Address Book</h1>
+
+    <div th:if="${#lists.isEmpty(books)}" class="muted">
+        No address books yet. (Try seeding data or POSTing to <code>/api/addressbooks</code>.)
     </div>
 
-    <div class="card" th:if="${addressBook == null}">
-        <h1>Address Book</h1>
-        <p th:text="${errorMessage}">AddressBook not found.</p>
+    <div th:each="ab : ${books}">
+        <h3 th:text="'Book #' + ${ab.id}"></h3>
+        <ul>
+            <li th:each="b : ${ab.buddies}"
+                th:text="${b.name} + ' — ' + ${b.phoneNumber}">Buddy</li>
+        </ul>
+        <hr/>
     </div>
 </div>
 </body>
