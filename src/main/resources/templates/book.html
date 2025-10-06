@@ -5,49 +5,39 @@
     <title>Address Book</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
-        :root { --bg:#f5f6f7; --card:#fff; --muted:#6b7280; --border:#e5e7eb; }
-        html,body{margin:0;padding:0;background:var(--bg);font-family:system-ui,Segoe UI,Roboto,Arial}
-        .container{max-width:980px;margin:28px auto;padding:0 16px}
-        .card{background:var(--card);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.08);padding:18px 20px;margin-bottom:18px}
-        h1{margin:6px 0 14px}
-        .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-        input,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--border)}
-        button{background:#111827;color:#fff;border:none;cursor:pointer}
-        button.secondary{background:#fff;color:#111827;border:1px solid var(--border)}
-        button.danger{background:#b91c1c}
-        .muted{color:var(--muted)}
-        .book{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:10px 0;background:#fff}
-        .title{display:flex;align-items:center;justify-content:space-between}
-        .pill{background:#111827;color:#fff;border-radius:999px;font-size:12px;padding:2px 8px}
-        ul{margin:10px 0 0 18px}
-        li{margin:6px 0}
-        hr{border:none;border-top:1px solid var(--border);margin:12px 0}
+        body { font-family: Arial, sans-serif; margin: 16px; }
+        h1 { margin: 0 0 12px; }
+        .controls { margin: 8px 0 16px; }
+        .status { color: #555; margin: 8px 0 16px; }
+        .book { border: 1px solid #ccc; padding: 10px; margin: 10px 0; }
+        .row { margin: 8px 0; }
+        input { padding: 6px; margin-right: 6px; }
+        button { padding: 6px 10px; margin-right: 6px; }
+        ul { margin: 6px 0 0 18px; }
     </style>
 </head>
 <body>
-<div class="container">
-    <div class="card">
-        <h1>Address Book</h1>
-        <div class="row">
-            <button id="btnCreateBook">➕ Create AddressBook</button>
-            <button id="btnRefresh" class="secondary">⟳ Refresh</button>
-        </div>
-        <p class="muted" id="status">Ready.</p>
-    </div>
+<h1>Address Book</h1>
 
-    <div id="books"></div>
+<div class="controls">
+    <button id="btnCreateBook">Create AddressBook</button>
+    <button id="btnRefresh">Refresh</button>
 </div>
 
+<div class="status" id="status">Ready.</div>
+
+<div id="books"></div>
+
 <script>
-    const BASE = ''; // keep relative; app and API are same origin on Azure
+    const BASE = '';
 
     const statusEl = document.getElementById('status');
     const booksEl  = document.getElementById('books');
     const setStatus = (msg) => statusEl.textContent = msg;
 
-    async function api(path, options={}) {
+    async function api(path, options = {}) {
         const res = await fetch(BASE + path, {
-            headers: { 'Content-Type': 'application/json', ...(options.headers||{}) },
+            headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
             ...options
         });
         if (!res.ok) {
@@ -72,39 +62,27 @@
     function renderBooks(books) {
         booksEl.innerHTML = '';
         if (!books.length) {
-            booksEl.innerHTML = `
-          <div class="card"><p class="muted">No address books yet.
-          Click <b>Create AddressBook</b> to add one.</p></div>`;
+            booksEl.innerHTML = '<div>No address books yet. Click "Create AddressBook".</div>';
             return;
         }
-
         books.forEach(bk => {
             const div = document.createElement('div');
-            div.className = 'card book';
+            div.className = 'book';
             div.innerHTML = `
-          <div class="title">
-            <h2 style="margin:0">Book #${bk.id ?? '?'}</h2>
-            <span class="pill">${(bk.buddies?.length||0)} buddies</span>
-          </div>
-
-          <div class="row" style="margin-top:8px">
+          <div><strong>Book #${bk.id ?? '?'}</strong> — ${(bk.buddies?.length || 0)} buddy(ies)</div>
+          <div class="row">
             <input placeholder="Buddy name" id="name-${bk.id}">
             <input placeholder="Phone number" id="phone-${bk.id}">
             <button data-action="add" data-id="${bk.id}">Add Buddy</button>
-            <span style="flex:1"></span>
-            <button data-action="delete-book" data-id="${bk.id}" class="danger">Delete Book</button>
+            <button data-action="delete-book" data-id="${bk.id}">Delete Book</button>
           </div>
-
-          <hr/>
-          <ul id="list-${bk.id}">
-            ${(bk.buddies||[])
-                .map(b => `<li>
-                  ${escapeHtml(b.name)} — ${escapeHtml(b.phoneNumber || '')}
-                  <button class="secondary danger" style="margin-left:8px"
-                          data-action="delete-buddy" data-book="${bk.id}" data-buddy="${b.id}">
-                    Remove
-                  </button>
-                </li>`).join('')}
+          <ul>
+            ${(bk.buddies || []).map(b => `
+              <li>
+                ${escapeHtml(b.name)} — ${escapeHtml(b.phoneNumber || '')}
+                <button data-action="delete-buddy" data-book="${bk.id}" data-buddy="${b.id}">Remove</button>
+              </li>
+            `).join('')}
           </ul>
         `;
             div.addEventListener('click', onCardClick);
@@ -112,12 +90,15 @@
         });
     }
 
-    function escapeHtml(s){ return String(s??'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])) }
+    function escapeHtml(s) {
+        return String(s ?? '').replace(/[&<>"']/g, m => ({
+            '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+        }[m]));
+    }
 
     async function onCardClick(e) {
         const btn = e.target.closest('button'); if (!btn) return;
         const action = btn.dataset.action;
-
         try {
             if (action === 'add') {
                 const id = btn.dataset.id;
@@ -126,28 +107,26 @@
                 if (!name || !phone) { alert('Enter name and phone'); return; }
                 setStatus('Adding buddy…');
                 await api(`/api/addressbooks/${id}/buddies`, {
-                    method:'POST',
+                    method: 'POST',
                     body: JSON.stringify({ name, phoneNumber: phone })
                 });
                 await load();
                 setStatus('Buddy added.');
             }
-
             if (action === 'delete-buddy') {
                 const bookId  = btn.dataset.book;
                 const buddyId = btn.dataset.buddy;
                 if (!confirm(`Remove buddy #${buddyId} from book #${bookId}?`)) return;
                 setStatus('Removing buddy…');
-                await api(`/api/addressbooks/${bookId}/buddies/${buddyId}`, { method:'DELETE' });
+                await api(`/api/addressbooks/${bookId}/buddies/${buddyId}`, { method: 'DELETE' });
                 await load();
                 setStatus('Buddy removed.');
             }
-
             if (action === 'delete-book') {
                 const id = btn.dataset.id;
                 if (!confirm(`Delete book #${id}?`)) return;
                 setStatus('Deleting book…');
-                await api(`/api/addressbooks/${id}`, { method:'DELETE' });
+                await api(`/api/addressbooks/${id}`, { method: 'DELETE' });
                 await load();
                 setStatus('Book deleted.');
             }
@@ -159,8 +138,7 @@
     document.getElementById('btnCreateBook').onclick = async () => {
         try {
             setStatus('Creating book…');
-            // If your POST requires body fields, replace {} with the minimal JSON your controller expects.
-            await api('/api/addressbooks', { method:'POST', body: JSON.stringify({}) });
+            await api('/api/addressbooks', { method: 'POST', body: JSON.stringify({}) });
             await load();
             setStatus('Book created.');
         } catch (e) {
@@ -170,7 +148,6 @@
 
     document.getElementById('btnRefresh').onclick = load;
 
-    // boot
     load();
 </script>
 </body>
